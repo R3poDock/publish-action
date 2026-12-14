@@ -191,15 +191,20 @@ export async function runAction(inputs) {
             method: 'POST',
             body: JSON.stringify(distributionId ? { distributionId } : {})
         }, inputs.retries, retryDelay);
-        releaseId = published.release.id;
-        await pollUntil(async () => {
-            const rel = await apiRequest(inputs.apiUrl, inputs.token, `/v1/releases/${releaseId}`, {}, inputs.retries, retryDelay);
-            if (rel.status === 'failed') {
-                throw new Error(`Release publishing failed for ${releaseId}`);
-            }
-            return { done: rel.status === 'published' };
-        }, pollInterval);
-        process.stdout.write(`Published release ${releaseId}\n`);
+        const targetReleases = published.releases && published.releases.length > 0
+            ? published.releases.map((r) => r.release)
+            : [published.release];
+        releaseId = targetReleases[0]?.id;
+        for (const target of targetReleases) {
+            await pollUntil(async () => {
+                const rel = await apiRequest(inputs.apiUrl, inputs.token, `/v1/releases/${target.id}`, {}, inputs.retries, retryDelay);
+                if (rel.status === 'failed') {
+                    throw new Error(`Release publishing failed for ${target.id}`);
+                }
+                return { done: rel.status === 'published' };
+            }, pollInterval);
+            process.stdout.write(`Published release ${target.id}\n`);
+        }
     }
     setOutput('uploaded-count', String(files.length));
     if (releaseId) {
