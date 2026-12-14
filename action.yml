@@ -1,6 +1,9 @@
 name: 'RepoDock Publish'
 description: 'Upload and publish packages to a RepoDock repository'
 author: 'RepoDock'
+branding:
+  icon: 'package'
+  color: 'blue'
 inputs:
   token:
     description: 'RepoDock API token (rd_...)'
