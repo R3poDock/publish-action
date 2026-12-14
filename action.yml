@@ -1,0 +1,36 @@
+name: 'RepoDock Publish'
+description: 'Upload and publish packages to a RepoDock repository'
+author: 'RepoDock'
+inputs:
+  token:
+    description: 'RepoDock API token (rd_...)'
+    required: true
+  repository:
+    description: 'Target repository in <org-slug>/<repo-slug> format'
+    required: true
+  files:
+    description: 'Newline or space-separated file paths or glob patterns to upload'
+    required: true
+  api-url:
+    description: 'RepoDock API base URL'
+    required: false
+    default: 'https://api.repodock.dev'
+  channel:
+    description: 'Target distribution or channel name'
+    required: false
+  publish-release:
+    description: 'Publish repository release metadata after uploads complete'
+    required: false
+    default: 'true'
+  retries:
+    description: 'Number of retry attempts for transient upload/API errors'
+    required: false
+    default: '3'
+outputs:
+  uploaded-count:
+    description: 'Number of package files uploaded'
+  release-id:
+    description: 'Published release ID (when publish-release is true)'
+runs:
+  using: 'node22'
+  main: 'dist/index.js'

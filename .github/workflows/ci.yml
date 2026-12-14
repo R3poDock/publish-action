@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Verify Node 22 action bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify action.yml metadata
+        run: |
+          grep -q "using: 'node22'" action.yml
+          grep -q "main: 'dist/index.js'" action.yml
+
+      - name: Syntax check dist/index.js
+        run: node --check dist/index.js
+
+      - name: Smoke test dist/index.js exports
+        run: |
+          node --input-type=module -e "
+            import assert from 'node:assert/strict';
+            import { parseFilePatterns, resolveFiles, runAction } from './dist/index.js';
+            assert.deepEqual(parseFilePatterns('a.deb\nb.whl c.rpm'), ['a.deb', 'b.whl', 'c.rpm']);
+            assert.equal(typeof resolveFiles, 'function');
+            assert.equal(typeof runAction, 'function');
+            console.log('dist/index.js smoke test passed');
+          "
