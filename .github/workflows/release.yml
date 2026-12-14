@@ -41,5 +41,6 @@ jobs:
           fi
 
           gh release create "$TAG" \
+            --draft \
             --title "$TAG" \
             --generate-notes
