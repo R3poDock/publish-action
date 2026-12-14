@@ -5,3 +5,7 @@ coverage/
 .env.*
 *.log
 .DS_Store
+src/
+tsconfig.json
+tsconfig.build.json
+vitest.config.ts
