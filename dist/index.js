@@ -227,7 +227,7 @@ async function main() {
     const token = getInput('token', true);
     const repository = getInput('repository', true);
     const files = getInput('files', true);
-    const apiUrl = getInput('api-url') || 'https://api.repodock.dev';
+    const apiUrl = getInput('api-url') || 'https://api-repodock.baguse.my.id';
     const channel = getInput('channel') || undefined;
     const publishReleaseRaw = getInput('publish-release') || 'true';
     const retriesRaw = getInput('retries') || '3';

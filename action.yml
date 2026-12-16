@@ -17,7 +17,7 @@ inputs:
   api-url:
     description: 'RepoDock API base URL'
     required: false
-    default: 'https://api.repodock.dev'
+    default: 'https://api-repodock.baguse.my.id'
   channel:
     description: 'Target distribution or channel name'
     required: false
