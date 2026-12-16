@@ -71,8 +71,11 @@ export async function withRetry(fn, retries, baseDelayMs = 1000) {
         }
     }
 }
+export function normalizeApiOrigin(apiUrl) {
+    return apiUrl.replace(/\/+$/, '').replace(/\/v1$/, '');
+}
 async function apiRequest(apiUrl, token, path, init = {}, retries = 3, retryBaseDelayMs = 1000) {
-    const base = apiUrl.replace(/\/+$/, '');
+    const base = normalizeApiOrigin(apiUrl);
     return withRetry(async () => {
         const headers = new Headers(init.headers);
         headers.set('Authorization', `Bearer ${token}`);
@@ -152,7 +155,7 @@ export async function runAction(inputs) {
             method: 'POST',
             body: JSON.stringify({ filename, sizeBytes: bytes.byteLength })
         }, inputs.retries, retryDelay);
-        const base = inputs.apiUrl.replace(/\/+$/, '');
+        const base = normalizeApiOrigin(inputs.apiUrl);
         await withRetry(async () => {
             const res = await fetch(`${base}${session.uploadPath}`, {
                 method: 'PUT',
