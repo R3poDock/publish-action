@@ -129,6 +129,11 @@ export async function runAction(inputs) {
     }
     const retryDelay = inputs.retryBaseDelayMs ?? 1000;
     const pollInterval = inputs.pollIntervalMs ?? 500;
+    const resolvedChangelog = inputs.changelog?.trim() || undefined;
+    const finalChangelog = inputs.changelogFile
+        ? readFileSync(resolve(inputs.cwd ?? process.cwd(), inputs.changelogFile), 'utf8').trim() ||
+            undefined
+        : resolvedChangelog;
     const orgs = await apiRequest(inputs.apiUrl, inputs.token, '/v1/organizations', {}, inputs.retries, retryDelay);
     const org = orgs.find((item) => item.slug === orgSlug);
     if (!org) {
@@ -179,20 +184,34 @@ export async function runAction(inputs) {
                 ...(distributionId ? { distributionId } : {})
             })
         }, inputs.retries, retryDelay);
+        let completedVersionId;
         await pollUntil(async () => {
             const upload = await apiRequest(inputs.apiUrl, inputs.token, `/v1/uploads/${session.uploadId}`, {}, inputs.retries, retryDelay);
             if (upload.status === 'failed') {
                 throw new Error(`Package processing failed for ${filename}: ${upload.errorMessage ?? 'unknown error'}`);
             }
+            if (upload.status === 'completed') {
+                completedVersionId = upload.packageVersionId ?? undefined;
+            }
             return { done: upload.status === 'completed' };
         }, pollInterval);
+        if (finalChangelog && completedVersionId) {
+            await apiRequest(inputs.apiUrl, inputs.token, `/v1/package-versions/${completedVersionId}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ changelog: finalChangelog })
+            }, inputs.retries, retryDelay);
+        }
         process.stdout.write(`Uploaded and processed ${filename}\n`);
     }
     let releaseId;
     if (inputs.publishRelease) {
+        const publishPayload = {
+            ...(distributionId ? { distributionId } : {}),
+            ...(finalChangelog ? { changelog: finalChangelog } : {})
+        };
         const published = await apiRequest(inputs.apiUrl, inputs.token, `/v1/repositories/${repo.id}/releases/publish`, {
             method: 'POST',
-            body: JSON.stringify(distributionId ? { distributionId } : {})
+            body: JSON.stringify(publishPayload)
         }, inputs.retries, retryDelay);
         const targetReleases = published.releases && published.releases.length > 0
             ? published.releases.map((r) => r.release)
@@ -232,6 +251,8 @@ async function main() {
     const files = getInput('files', true);
     const apiUrl = getInput('api-url') || 'https://api-repodock.baguse.my.id';
     const channel = getInput('channel') || undefined;
+    const changelog = getInput('changelog') || undefined;
+    const changelogFile = getInput('changelog-file') || undefined;
     const publishReleaseRaw = getInput('publish-release') || 'true';
     const retriesRaw = getInput('retries') || '3';
     await runAction({
@@ -240,6 +261,8 @@ async function main() {
         files,
         apiUrl,
         ...(channel ? { channel } : {}),
+        ...(changelog ? { changelog } : {}),
+        ...(changelogFile ? { changelogFile } : {}),
         publishRelease: publishReleaseRaw.toLowerCase() !== 'false',
         retries: Math.max(0, Number.parseInt(retriesRaw, 10) || 0)
     });

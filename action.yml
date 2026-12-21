@@ -21,6 +21,12 @@ inputs:
   channel:
     description: 'Target distribution or channel name'
     required: false
+  changelog:
+    description: 'Release changelog / notes (Markdown)'
+    required: false
+  changelog-file:
+    description: 'Path to a file containing release changelog / notes'
+    required: false
   publish-release:
     description: 'Publish repository release metadata after uploads complete'
     required: false

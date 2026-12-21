@@ -4,6 +4,8 @@ export interface ActionInputs {
     files: string;
     apiUrl: string;
     channel?: string;
+    changelog?: string;
+    changelogFile?: string;
     publishRelease: boolean;
     retries: number;
     cwd?: string;
