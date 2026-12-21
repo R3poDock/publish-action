@@ -33,6 +33,8 @@ jobs:
 | `files`           | Yes      | —                                   | Newline or space-separated file paths or glob patterns     |
 | `api-url`         | No       | `https://api-repodock.baguse.my.id` | RepoDock API base URL                                      |
 | `channel`         | No       | —                                   | Target distribution or channel name                        |
+| `changelog`       | No       | —                                   | Release changelog / notes (Markdown)                       |
+| `changelog-file`  | No       | —                                   | Path to a file containing release changelog / notes        |
 | `publish-release` | No       | `true`                              | Publish repository release metadata after uploads complete |
 | `retries`         | No       | `3`                                 | Retry attempts for transient `429`/`5xx` or network errors |
 
